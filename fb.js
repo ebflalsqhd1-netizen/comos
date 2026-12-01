@@ -21,13 +21,13 @@ export const FEATURES = {
 export const DEFAULT_PLANS = {
   defaultPlan: 'beta',
   plans: [
-    { id: 'beta', name: '베타', price: '0원', period: '', desc: '지인 베타 · 모든 기능 전부 무료', badge: '지금 무료', visible: true, highlight: true,
+    { id: 'beta', name: '무료', price: '0원', period: '', desc: '모든 기능을 무료로 써요', badge: '지금', visible: true, highlight: true,
       features: { voices_premium: true, super_gift: true, layout: true, cloud_save: true } },
     { id: 'pro', name: '프로', price: '정식 출시 후 공개', period: '', desc: '정식 버전에서 안내할게요', badge: '준비중', visible: false,
       features: { voices_premium: true, super_gift: true, layout: true, cloud_save: true } },
   ],
 };
-export const DEFAULT_SITE = { inviteOnly: true, allowSignup: true, notice: '' };
+export const DEFAULT_SITE = { inviteOnly: false, allowSignup: true, notice: '' };
 
 let fb = null, loading = null;
 export async function load() {
@@ -88,6 +88,26 @@ export async function apply(user, form) {
       agreedAt: new Date().toISOString(),
     },
   }, { merge: true });
+}
+
+// 공개 가입(초대제 꺼짐): 신청서와 함께 바로 승인. 규칙이 막으면(초대제 켜짐) 승인 대기로 신청
+export async function join(user, form) {
+  const { F, db } = await load();
+  const data = {
+    email: user.email || '', name: user.displayName || '', photo: user.photoURL || '',
+    status: 'approved', appliedAt: F.serverTimestamp(),
+    application: {
+      tiktok: String(form.tiktok || '').replace(/^@/, '').trim().slice(0, 40),
+      nickname: String(form.nickname || '').trim().slice(0, 40),
+      referrer: String(form.referrer || form.from || '').trim().slice(0, 60),
+      message: String(form.message || '').trim().slice(0, 500),
+      agreedAt: new Date().toISOString(), open: true,
+    },
+  };
+  try { await F.setDoc(F.doc(db, 'users', user.uid), data, { merge: true }); return 'approved'; }
+  catch (e) { if (!String(e?.code || '').includes('permission')) throw e; }
+  await F.setDoc(F.doc(db, 'users', user.uid), { ...data, status: 'pending' }, { merge: true });
+  return 'pending';
 }
 
 export async function getConfig(name, fallback) {
