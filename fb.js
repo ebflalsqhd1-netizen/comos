@@ -13,9 +13,9 @@ const V = '13.1.0';
 
 // 기본 요금제 (관리자 페이지에서 바꾸면 Firestore config/plans 가 우선)
 export const FEATURES = {
-  voices_premium: '재미있는 TTS 목소리 전체',
+  voices_premium: '댓글 읽어주기 목소리 전체',
   super_gift: '초대형 선물 연출',
-  layout: '오버레이 배치 · 전체 위젯 링크',
+  layout: '방송 화면 꾸미기 · 전체 위젯 주소',
   cloud_save: '설정 계정 저장',
 };
 export const DEFAULT_PLANS = {
