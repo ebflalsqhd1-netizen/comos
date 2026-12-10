@@ -165,7 +165,7 @@
         </div>
         <p class="hint" id="dl-none" hidden>다운로드 링크는 관리자에게 받아 주세요.</p>
         <ol class="steps">
-          <li><span>압축을 풀고 <b>「CCOMOS.exe」</b>를 더블클릭해요. 따로 설치할 건 없어요. 처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 [추가 정보] → [실행]을 눌러 주세요.</span></li>
+          <li><span>내려받은 <b>「CCOMOS.exe」</b>를 더블클릭해요. 압축을 풀거나 설치할 건 없어요. 브라우저가 내려받기를 막으면 [계속] 또는 [보관]을, 처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 [추가 정보] → [실행]을 눌러 주세요.</span></li>
           <li><span>뜨는 창 왼쪽 아래 <b>[구글로 로그인]</b>을 눌러요. 이 계정과 같은 구글 계정이어야 해요.</span></li>
           <li><span>홈에서 틱톡 아이디를 넣고 <b>연결</b>을 누르면, 방송을 켤 때 자동으로 붙어요.</span></li>
         </ol>
@@ -234,7 +234,7 @@
   <h3 id="off-title">이 컴퓨터에서는 프로그램이 꺼져 있어요</h3>
   <p id="off-why">기능 화면은 내 컴퓨터에서 돌아가는 CCOMOS 프로그램 안에 있어요. 프로그램을 켜면 바로 열려요.</p>
   <ol class="steps" id="off-steps">
-    <li><span>아직 없다면 <b>프로그램 내려받기</b>로 받아서 압축을 풀어요.</span></li>
+    <li><span>아직 없다면 <b>프로그램 내려받기</b>로 받아요 (파일 하나 · 설치 없음).</span></li>
     <li><span><b>「CCOMOS.exe」</b>를 더블클릭해요. 처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 [추가 정보] → [실행]을 눌러 주세요.</span></li>
     <li><span>프로그램이 켜지면 이 창이 알아채고 <b>[열기]</b> 버튼이 켜져요.</span></li>
   </ol>
@@ -389,7 +389,8 @@ function render(user, profile, site, priv) {
   $('#hdr-in').hidden = false; $('#btn-out').hidden = false; $('#hdr-admin').hidden = !admin;
   $('#hello-name').textContent = user.displayName || '회원';
   if (site?.notice) { $('#notice').textContent = site.notice; $('#notice').hidden = false; }
-  const dl = priv?.downloadUrl;
+  // 내려받기는 압축 파일 대신 실행 파일을 바로 (늘 가장 새 버전)
+  const dl = ((u) => String(u || '').replace(/\/releases\/(?:download\/v[\d.]+|latest\/download)\/CCOMOS\.zip$/i, '/releases/latest/download/CCOMOS.exe'))(priv?.downloadUrl);
   if (dl) { $('#btn-dl').href = dl; $('#btn-dl').hidden = false; } else $('#dl-none').hidden = false;
   const tiktok = String(profile?.application?.tiktok || '').replace(/^@/, '').trim().toLowerCase();
   $('#acct').innerHTML = `
