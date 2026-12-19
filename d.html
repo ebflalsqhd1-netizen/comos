@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>그림 후원 · CCOMOS</title>
-<meta name="description" content="틱톡 라이브 그림 후원. 3분 동안 그린 그림이 방송 화면에 그려지는 과정 그대로 나와요.">
+<meta name="description" content="틱톡 라이브 그림 후원. 내가 그린 그림이 방송 화면에 그려지는 과정 그대로 나와요. 가입 없이 익명으로도 보낼 수 있어요.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F2CE7C'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23111'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -57,6 +57,11 @@
   .st { flex: none; width: 40px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-size: 20px; }
   .st.on { border-color: var(--gold); background: #2a2516; }
   .send { flex: 1; }
+  .st.txt { width: auto; padding: 0 10px; font-size: 13.5px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+  .st.shape { width: 44px; padding: 5px; } .st.shape svg { width: 100%; height: 100%; display: block; }
+  .cat { flex: none; height: 30px; padding: 0 11px; border-radius: 99px; border: 1px solid var(--line); background: none; color: var(--ink2); font: inherit; font-size: 12.5px; font-weight: 700; }
+  .cat.on { background: var(--gold); color: #241a00; border-color: var(--gold); }
+  .anon { font-size: 13px; color: var(--ink3); margin: -4px 0 14px; }
   .status { display: inline-block; font-weight: 800; padding: 6px 14px; border-radius: 99px; background: #23233a; margin: 6px 0 4px; }
   .status.ok { background: rgba(74,222,128,.15); color: var(--ok); }
   .status.bad { background: rgba(255,107,107,.15); color: var(--bad); }
@@ -76,9 +81,10 @@
     <h1><span id="s-name"></span>님 방송에<br>그림을 보내 보세요</h1>
     <p class="sub">그린 과정이 그대로 방송 화면에 그려져요. 배경 없이 그림만 나와요.</p>
     <div class="msg" id="s-msg" hidden></div>
-    <ol class="steps"><li><span><b id="s-sec">3분</b> 동안 그리기 · 도장과 글자도 넣을 수 있어요</span></li><li><span>[보내기]를 누르면 스트리머에게 전달돼요</span></li><li><span>스트리머가 확인하면 방송 화면에 그려져요</span></li></ol>
-    <label>내 틱톡 아이디<input type="text" id="tiktok" placeholder="@ 없이 아이디만" maxlength="30" autocomplete="off" autocapitalize="off"></label>
-    <label>방송에 보일 이름 <span style="font-weight:400;color:var(--ink3)">(선택)</span><input type="text" id="nick" maxlength="20"></label>
+    <ol class="steps"><li><span><b id="s-sec">5분</b> 동안 그리기 · 스티커 · 도형 · 글자 · 네온 펜도 있어요</span></li><li><span>[보내기]를 누르면 스트리머에게 전달돼요</span></li><li><span>스트리머가 확인하면 방송 화면에 그려져요</span></li></ol>
+    <label>방송에 보일 이름 <span style="font-weight:400;color:var(--ink3)">(선택)</span><input type="text" id="nick" maxlength="20" placeholder="비워 두면 「익명」"></label>
+    <label>내 틱톡 아이디 <span style="font-weight:400;color:var(--ink3)">(선택)</span><input type="text" id="tiktok" placeholder="@ 없이 아이디만" maxlength="30" autocomplete="off" autocapitalize="off"></label>
+    <p class="anon">가입 없이 바로 그릴 수 있어요. 둘 다 비워 두면 익명으로 보내요.</p>
     <button class="btn" id="start">그리기 시작</button>
     <p class="err" id="err"></p>
   </div>
@@ -98,9 +104,11 @@
   <div class="tools">
     <div class="row" id="colors"></div>
     <div class="row">
-      <button class="tb on" data-tool="pen">펜</button><button class="tb" data-tool="eraser">지우개</button><button class="tb" data-tool="stamp">도장</button><button class="tb" data-tool="text">글자</button>
+      <button class="tb on" data-tool="pen">펜</button><button class="tb" data-tool="eraser">지우개</button><button class="tb" data-tool="stamp">스티커</button><button class="tb" data-tool="shape">도형</button><button class="tb" data-tool="text">글자</button>
       <span id="sizes" style="display:flex;gap:6px"></span>
     </div>
+    <div class="row" id="brushes"></div>
+    <div class="row" id="cats" hidden></div>
     <div class="row" id="stamps" hidden></div>
     <div class="row"><button class="tb" id="undo">되돌리기</button><button class="tb" id="clear">전부 지우기</button><button class="btn send" id="send">보내기</button></div>
   </div>
@@ -123,7 +131,7 @@ async function init() {
   if (!S || !S.draw) { show('closed'); return; }
   $('s-name').textContent = S.nickname || `@${sid}`;
   $('d-name').textContent = `${S.nickname || '@' + sid}님께 그림 후원`;
-  const sec = Math.max(30, Math.min(600, Number(S.drawSec) || 180));
+  const sec = Math.max(30, Math.min(1200, Number(S.drawSec) || 300));
   $('s-sec').textContent = sec % 60 ? `${Math.floor(sec / 60)}분 ${sec % 60}초` : `${sec / 60}분`;
   if (S.drawMessage) { $('s-msg').textContent = S.drawMessage; $('s-msg').hidden = false; }
   try { $('tiktok').value = localStorage.getItem('comos_tiktok') || ''; } catch {}
@@ -134,10 +142,34 @@ async function init() {
 // 좌표는 0~1000(가로)·0~1778(세로, 9:16) 정수로 기록, t는 시작부터 ms
 const COLORS = ['#FFFFFF', '#111111', '#FF3B5C', '#FF8A3D', '#FFD400', '#4ADE80', '#22C3EE', '#3B82F6', '#A855F7', '#F472B6', '#8B5A2B'];
 const SIZES = [6, 14, 28];
-const STAMPS = ['❤️', '⭐', '👑', '✨', '🎵', '😍', '🔥', '🎁', '💯', '🌸'];
+// 스티커: 종류별 이모지 + 미리 만들어 둔 문구 스티커
+const STICKERS = {
+  '인기': ['❤️', '⭐', '👑', '✨', '🎵', '😍', '🔥', '🎁', '💯', '🌸', '🎉', '👍'],
+  '하트': ['❤️', '🧡', '💛', '💚', '💙', '💜', '🤍', '🖤', '💖', '💘', '💝', '💕'],
+  '표정': ['😀', '😂', '🥰', '😍', '😎', '🥺', '😭', '😡', '🤔', '😴', '🤩', '😇'],
+  '동물': ['🐶', '🐱', '🐰', '🐻', '🐼', '🦊', '🐯', '🐷', '🐥', '🐧', '🦄', '🐳'],
+  '음식': ['🍓', '🍒', '🍑', '🍉', '🍔', '🍕', '🍗', '🍜', '🍰', '🍩', '🍦', '🧋'],
+  '반짝': ['🌟', '💫', '🌈', '☀️', '🌙', '☁️', '⚡', '❄️', '🎀', '💎', '🎈', '🎶'],
+  '문구': ['사랑해요', '최고!', '화이팅!', '고마워요', '대박!', '귀여워', '생일 축하해요', '오늘도 수고했어요', 'LOVE', 'BEST'],
+};
+// 도형(밑그림): 누른 자리에 한 번에 그려져요. 좌표는 가운데 0,0 · 크기 1 기준
+const SHAPES = {
+  heart: (n = 48) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * Math.PI * 2; return [16 * Math.sin(a) ** 3 / 17, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 17]; }),
+  star: () => Array.from({ length: 11 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .42 : 1; return [Math.cos(a) * r, Math.sin(a) * r]; }),
+  circle: (n = 40) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * Math.PI * 2; return [Math.cos(a), Math.sin(a)]; }),
+  crown: () => [[-1, .6], [-.85, -.5], [-.42, .1], [0, -.8], [.42, .1], [.85, -.5], [1, .6], [-1, .6]],
+  bubble: (n = 30) => [...Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * .62 + i / n * Math.PI * 1.86; return [Math.cos(a) * 1.15, Math.sin(a) * .8 - .15]; }), [-.75, 1.05], [-.36, .5]],
+  flower: (n = 72) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * Math.PI * 2, r = .62 + .38 * Math.cos(5 * a); return [Math.cos(a) * r, Math.sin(a) * r]; }),
+  bolt: () => [[.2, -1], [-.5, .1], [0, .1], [-.25, 1], [.55, -.2], [.05, -.2], [.2, -1]],
+  smile: (n = 40) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * Math.PI * 2; return [Math.cos(a), Math.sin(a)]; }),
+};
+const SHAPE_EXTRA = { smile: [[[-.4, -.3], [-.4, -.12]], [[.4, -.3], [.4, -.12]], Array.from({ length: 13 }, (_, i) => { const a = Math.PI * .15 + i / 12 * Math.PI * .7; return [Math.cos(a) * .58, Math.sin(a) * .58 - .02]; })] };
+const SHAPE_NAMES = { heart: '하트', star: '별', circle: '동그라미', crown: '왕관', bubble: '말풍선', flower: '꽃', bolt: '번개', smile: '웃는 얼굴' };
+// 붓: 기본 펜 · 형광펜(반투명) · 네온(빛나는 선) · 무지개
+const BRUSHES = [['', '기본 펜'], ['h', '형광펜'], ['n', '네온'], ['r', '무지개']];
 const VW = 1000, VH = 1778;
-let tool = 'pen', color = '#FFFFFF', size = 14, stamp = '❤️';
-let strokes = [], cur = null, t0 = 0, left = 180, timer = 0, ended = false;
+let tool = 'pen', color = '#FFFFFF', size = 14, stamp = '❤️', scat = '인기', shape = 'heart', brush = '';
+let strokes = [], cur = null, t0 = 0, left = 300, timer = 0, ended = false;
 const cv = $('cv'), ctx = cv.getContext('2d');
 
 function fit() {
@@ -151,10 +183,12 @@ function drawStroke(s) {
     ctx.save();
     ctx.globalCompositeOperation = s.k === 'e' ? 'destination-out' : 'source-over';
     ctx.strokeStyle = s.c || '#fff'; ctx.lineWidth = s.w * sx(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath();
-    s.p.forEach(([x, y], i) => { if (i) ctx.lineTo(x * sx(), y * sy()); else ctx.moveTo(x * sx(), y * sy()); });
-    if (s.p.length === 1) ctx.lineTo(s.p[0][0] * sx() + .1, s.p[0][1] * sy());
-    ctx.stroke(); ctx.restore();
+    const path = (a = 0, b = s.p.length) => { ctx.beginPath(); for (let i = a; i < b; i++) { const [x, y] = s.p[i]; if (i > a) ctx.lineTo(x * sx(), y * sy()); else ctx.moveTo(x * sx(), y * sy()); } if (b - a === 1) ctx.lineTo(s.p[a][0] * sx() + .1, s.p[a][1] * sy()); ctx.stroke(); };
+    if (s.k === 'p' && s.b === 'h') { ctx.globalAlpha = .42; ctx.lineWidth = s.w * sx() * 2.2; ctx.lineCap = 'butt'; path(); }
+    else if (s.k === 'p' && s.b === 'n') { ctx.shadowColor = s.c || '#fff'; ctx.shadowBlur = s.w * sx() * 1.6; path(); ctx.shadowBlur = s.w * sx() * .6; path(); ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.lineWidth = Math.max(1, s.w * sx() * .34); ctx.shadowBlur = 0; path(); }
+    else if (s.k === 'p' && s.b === 'r') { for (let i = 0; i < s.p.length - 1; i++) { ctx.strokeStyle = `hsl(${(i * 9) % 360} 100% 60%)`; path(i, i + 2); } if (s.p.length === 1) { ctx.strokeStyle = 'hsl(0 100% 60%)'; path(); } }
+    else path();
+    ctx.restore();
   } else if (s.k === 's' || s.k === 't') {
     ctx.save();
     ctx.font = `${s.k === 't' ? 800 : 400} ${s.z * sx()}px "Pretendard Variable", Pretendard, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
@@ -172,13 +206,23 @@ cv.addEventListener('pointerdown', (e) => {
   if (ended) return;
   e.preventDefault(); cv.setPointerCapture(e.pointerId);
   const [x, y] = pos(e);
-  if (tool === 'stamp') { strokes.push({ k: 's', e: stamp, x, y, z: size * 4 + 40, t: now() }); redraw(); return; }
+  if (tool === 'stamp') {
+    if (scat === '문구') strokes.push({ k: 't', x2: stamp, x, y, z: size * 2.6 + 34, c: color, t: now() });
+    else strokes.push({ k: 's', e: stamp, x, y, z: size * 4 + 40, t: now() });
+    redraw(); return;
+  }
+  if (tool === 'shape') {
+    // 도형: 누른 자리를 가운데로, 0.4초 동안 그려지는 선으로 넣어요 (방송에서도 그려지는 모습 그대로)
+    const R = size * 7 + 60, t = now(), put = (pts, dt) => strokes.push({ k: 'p', c: color, w: Math.max(6, size * .8), ...(brush ? { b: brush } : {}), g: 1, p: pts.map(([px, py], i) => [Math.round(x + px * R), Math.round(y + py * R), Math.round(t + dt + i * 400 / pts.length)]) });
+    put(SHAPES[shape](), 0); (SHAPE_EXTRA[shape] || []).forEach((pts, i) => put(pts, 420 + i * 140));
+    redraw(); return;
+  }
   if (tool === 'text') {
     const txt = (prompt('넣을 글자 (20자까지)') || '').trim().slice(0, 20);
     if (txt) { strokes.push({ k: 't', x2: txt, x, y, z: size * 2.6 + 34, c: color, t: now() }); redraw(); }
     return;
   }
-  cur = { k: tool === 'eraser' ? 'e' : 'p', c: color, w: tool === 'eraser' ? size * 2.2 : size, p: [[x, y, now()]] };
+  cur = { k: tool === 'eraser' ? 'e' : 'p', c: color, w: tool === 'eraser' ? size * 2.2 : size, ...(tool !== 'eraser' && brush ? { b: brush } : {}), p: [[x, y, now()]] };
   redraw();
 });
 cv.addEventListener('pointermove', (e) => {
@@ -193,17 +237,25 @@ cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 function tools() {
   $('colors').innerHTML = COLORS.map((c) => `<button class="sw ${c === color ? 'on' : ''}" data-c="${c}" style="background:${c}" aria-label="색"></button>`).join('');
   $('sizes').innerHTML = SIZES.map((z) => `<button class="sz ${z === size ? 'on' : ''}" data-z="${z}" aria-label="굵기"><i style="width:${Math.min(26, z * .8 + 4)}px;height:${Math.min(26, z * .8 + 4)}px"></i></button>`).join('');
-  $('stamps').innerHTML = STAMPS.map((s) => `<button class="st ${s === stamp ? 'on' : ''}" data-s="${s}">${s}</button>`).join('');
-  $('stamps').hidden = tool !== 'stamp';
+  $('brushes').innerHTML = BRUSHES.map(([b, n]) => `<button class="cat ${b === brush ? 'on' : ''}" data-b="${b}">${n}</button>`).join('');
+  $('brushes').hidden = !(tool === 'pen' || tool === 'shape');
+  $('cats').innerHTML = Object.keys(STICKERS).map((c) => `<button class="cat ${c === scat ? 'on' : ''}" data-cat="${c}">${c}</button>`).join('');
+  $('cats').hidden = tool !== 'stamp';
+  if (tool === 'shape') $('stamps').innerHTML = Object.keys(SHAPES).map((k) => { const pts = [SHAPES[k](), ...(SHAPE_EXTRA[k] || [])]; return `<button class="st shape ${k === shape ? 'on' : ''}" data-shape="${k}" aria-label="${SHAPE_NAMES[k]}"><svg viewBox="-1.35 -1.25 2.7 2.6" fill="none" stroke="currentColor" stroke-width=".16" stroke-linecap="round" stroke-linejoin="round" style="color:${k === shape ? '#F2CE7C' : '#f4f2ec'}">${pts.map((p) => `<polyline points="${p.map(([a, b]) => `${a.toFixed(2)},${b.toFixed(2)}`).join(' ')}"/>`).join('')}</svg></button>`; }).join('');
+  else $('stamps').innerHTML = STICKERS[scat].map((s) => `<button class="st ${scat === '문구' ? 'txt' : ''} ${s === stamp ? 'on' : ''}" data-s="${s}">${s}</button>`).join('');
+  $('stamps').hidden = !(tool === 'stamp' || tool === 'shape');
   document.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === tool));
 }
 document.addEventListener('click', (e) => {
-  const c = e.target.closest('[data-c]'); if (c) { color = c.dataset.c; if (tool === 'eraser' || tool === 'stamp') tool = 'pen'; tools(); return; }
+  const c = e.target.closest('[data-c]'); if (c) { color = c.dataset.c; if (tool === 'eraser' || (tool === 'stamp' && scat !== '문구')) tool = 'pen'; tools(); return; }
   const z = e.target.closest('[data-z]'); if (z) { size = Number(z.dataset.z); tools(); return; }
   const s = e.target.closest('[data-s]'); if (s) { stamp = s.dataset.s; tools(); return; }
+  const ct = e.target.closest('[data-cat]'); if (ct) { scat = ct.dataset.cat; stamp = STICKERS[scat][0]; tools(); return; }
+  const sh = e.target.closest('[data-shape]'); if (sh) { shape = sh.dataset.shape; tools(); return; }
+  const br = e.target.closest('[data-b]'); if (br) { brush = br.dataset.b; tools(); return; }
   const t = e.target.closest('[data-tool]'); if (t) { tool = t.dataset.tool; tools(); }
 });
-$('undo').onclick = () => { strokes.pop(); redraw(); };
+$('undo').onclick = () => { const l = strokes.pop(); if (l && l.g) while (strokes.length && strokes[strokes.length - 1].g && Math.abs(strokes[strokes.length - 1].p[0][2] - l.p[0][2]) < 1500) strokes.pop(); redraw(); };   // 도형은 한 번에 되돌려요
 $('clear').onclick = () => { if (strokes.length && confirm('전부 지울까요?')) { strokes = []; redraw(); } };
 
 function tick() {
@@ -215,10 +267,10 @@ function tick() {
 
 $('start').onclick = () => {
   const tiktok = $('tiktok').value.trim().replace(/^@/, '').toLowerCase();
-  if (!/^[a-z0-9._]{2,30}$/.test(tiktok)) { $('err').textContent = '틱톡 아이디를 확인해 주세요 (영문·숫자·밑줄·점)'; return; }
+  if (tiktok && !/^[a-z0-9._]{2,30}$/.test(tiktok)) { $('err').textContent = '틱톡 아이디를 확인해 주세요 (영문·숫자·밑줄·점) · 비워 둬도 돼요'; return; }
   try { localStorage.setItem('comos_tiktok', tiktok); } catch {}
   $('err').textContent = '';
-  strokes = []; cur = null; ended = false; t0 = Date.now(); left = Math.max(30, Math.min(600, Number(S.drawSec) || 180));
+  strokes = []; cur = null; ended = false; t0 = Date.now(); left = Math.max(30, Math.min(1200, Number(S.drawSec) || 300));
   $('draw').hidden = false; $('page').hidden = true;
   tools(); fit();
   clearInterval(timer); timer = setInterval(tick, 250); tick();
@@ -228,14 +280,23 @@ addEventListener('resize', () => { if (!$('draw').hidden) fit(); });
 $('send').onclick = async () => {
   up();
   if (!strokes.length) { alert('그림을 먼저 그려 주세요'); return; }
-  const data = JSON.stringify({ v: 1, w: VW, h: VH, dur: now(), s: strokes.map((s) => s.p ? { ...s, p: s.p.map(([x, y, t]) => [x, y, Math.round(t)]) } : s) });
+  // 오래 그려서 그림이 크면, 촘촘한 점을 조금씩 솎아서 보낼 수 있는 크기로 줄여요 (모양은 거의 그대로)
+  const pack = (gap) => JSON.stringify({ v: 1, w: VW, h: VH, dur: now(), s: strokes.map((s) => {
+    if (!s.p) return s;
+    const { g, ...rest } = s; let last = null; const pts = [];
+    s.p.forEach(([x, y, t], i) => { if (!gap || !last || i === s.p.length - 1 || Math.hypot(x - last[0], y - last[1]) >= gap) { last = [x, y]; pts.push([x, y, Math.round(t)]); } });
+    return { ...rest, p: pts };
+  }) });
+  let data = pack(0);
+  for (const gap of [7, 10, 14, 19, 26]) { if (data.length <= 380000) break; data = pack(gap); }
   if (data.length > 380000) { alert('그림이 너무 커요. 조금 지우고 다시 보내 주세요.'); return; }
   $('send').disabled = true;
   try {
     const { F, db } = await load();
     const tiktok = $('tiktok').value.trim().replace(/^@/, '').toLowerCase();
     const ref = await F.addDoc(F.collection(db, 'drawings'), {
-      sid, uid: S.uid, tiktok, nickname: $('nick').value.trim().slice(0, 20) || tiktok, data, size: data.length, status: 'new', createdAt: F.serverTimestamp(),
+      // 아이디를 안 쓰면 익명으로 (틱톡 아이디 칸에는 'anonymous' 가 들어가요)
+      sid, uid: S.uid, tiktok: tiktok || 'anonymous', nickname: $('nick').value.trim().slice(0, 20) || tiktok || '익명', data, size: data.length, status: 'new', createdAt: F.serverTimestamp(),
     });
     clearInterval(timer);
     $('done-img').src = cv.toDataURL('image/png');
