@@ -763,13 +763,16 @@ function loginError(e) {
   if (c.includes('unauthorized-domain')) return '이 주소에서는 아직 로그인이 안 돼요. 관리자에게 알려 주세요.';
   return `로그인 실패: ${c || e?.message}`;
 }
+// 방송 화면에 잡혀도 본명·이메일이 그대로 보이지 않게 가려서 보여 줘요
+const maskName = (n) => { const a = [...String(n || '')]; return a.length <= 1 ? a.join('') : a.length === 2 ? a[0] + '*' : a[0] + '*'.repeat(a.length - 2) + a[a.length - 1]; };
+const maskEmail = (e) => { const [id, dom] = String(e || '').split('@'); return dom ? `${id.slice(0, Math.min(3, Math.max(1, id.length - 1)))}***@${dom}` : maskName(e); };
 function renderHeader() {
   $('#hdr-out').hidden = Boolean(user);
   $('#hdr-in').hidden = !user;
   if (!user) return;
   $('#hdr-photo').src = user.photoURL || '';
   $('#hdr-photo').hidden = !user.photoURL;
-  $('#hdr-name').textContent = user.displayName || user.email;
+  $('#hdr-name').textContent = user.displayName ? maskName(user.displayName) : maskEmail(user.email);
   const st = isAdmin(user) ? 'approved' : profile?.status;
   const pill = $('#hdr-status');
   pill.textContent = isAdmin(user) ? '관리자' : st === 'approved' ? '회원' : STATUS[st] || '가입 전';
