@@ -135,9 +135,9 @@ async function init() {
   } catch (e) {
     $('closed-title').textContent = '불러오지 못했어요'; $('closed-sub').textContent = '잠시 후 새로고침 해 주세요.'; show('closed'); return;
   }
-  document.title = `${S.nickname || sid}님에게 영상 보내기 · CCOMOS`;
-  if (!S.web || !S.enabled) { $('closed-title').textContent = `${S.nickname || sid}님은 지금 영상 신청을 받지 않아요`; show('closed'); return; }
-  $('s-name').textContent = S.nickname || `@${sid}`;
+  document.title = `@${sid}님에게 영상 보내기 · CCOMOS`;
+  if (!S.web || !S.enabled) { $('closed-title').textContent = `@${sid}님은 지금 영상 신청을 받지 않아요`; show('closed'); return; }
+  $('s-name').textContent = `@${sid}`;
   $('r-min').textContent = S.minCoins || 1;
   $('r-per').textContent = `${S.secPerCoin || 1}초`;
   $('r-max').textContent = sec(S.maxSec || 60);
