@@ -129,8 +129,8 @@ async function init() {
     S = snap.exists() ? snap.data() : null;
   } catch { S = null; }
   if (!S || !S.draw) { show('closed'); return; }
-  $('s-name').textContent = S.nickname || `@${sid}`;
-  $('d-name').textContent = `${S.nickname || '@' + sid}님께 그림 후원`;
+  $('s-name').textContent = `@${sid}`;
+  $('d-name').textContent = `@${sid}님께 그림 후원`;
   const sec = Math.max(30, Math.min(1200, Number(S.drawSec) || 300));
   $('s-sec').textContent = sec % 60 ? `${Math.floor(sec / 60)}분 ${sec % 60}초` : `${sec / 60}분`;
   if (S.drawMessage) { $('s-msg').textContent = S.drawMessage; $('s-msg').hidden = false; }
