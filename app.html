@@ -380,22 +380,26 @@ $('#n-w').textContent = WIDGETS.length;
 $('#wlist').innerHTML = WIDGETS.map(([k, t, size]) => `<div class="w"><div class="h">${t}<small>${size}</small></div>
   <button class="btn small pri" data-copy="${SITE}/w.html?w=${k}">LIVE Studio 주소 복사</button><button class="btn small" data-copy="${LOCAL}/overlay/${k}">OBS 주소 복사</button></div>`).join('');
 
+// 방송 화면에 잡혀도 본명·이메일이 그대로 보이지 않게 가려서 보여 줘요 (예: 윤*현 · ebf***@gmail.com)
+const maskName = (n) => { const a = [...String(n || '')]; return a.length <= 1 ? a.join('') : a.length === 2 ? a[0] + '*' : a[0] + '*'.repeat(a.length - 2) + a[a.length - 1]; };
+const maskEmail = (e) => { const [id, dom] = String(e || '').split('@'); return dom ? `${id.slice(0, Math.min(3, Math.max(1, id.length - 1)))}***@${dom}` : maskName(e); };
+document.addEventListener('click', (e) => { const d = e.target.closest?.('.pv'); if (d) { const f = d.dataset.full; d.dataset.full = d.textContent; d.textContent = f; } });
 function render(user, profile, site, priv) {
   const admin = isAdmin(user);
   $('#hdr-photo').src = user.photoURL || '';
   $('#hdr-photo').hidden = !user.photoURL;
-  $('#hdr-name').textContent = user.displayName || user.email || '';
+  $('#hdr-name').textContent = user.displayName ? maskName(user.displayName) : maskEmail(user.email);
   $('#hdr-status').textContent = admin ? '관리자' : '회원';
   $('#hdr-in').hidden = false; $('#btn-out').hidden = false; $('#hdr-admin').hidden = !admin;
-  $('#hello-name').textContent = user.displayName || '회원';
+  $('#hello-name').textContent = user.displayName ? maskName(user.displayName) : '회원';
   if (site?.notice) { $('#notice').textContent = site.notice; $('#notice').hidden = false; }
   // 내려받기는 압축 파일 대신 실행 파일을 바로 (늘 가장 새 버전)
   const dl = ((u) => String(u || '').replace(/\/releases\/(?:download\/v[\d.]+|latest\/download)\/CCOMOS\.zip$/i, '/releases/latest/download/CCOMOS.exe'))(priv?.downloadUrl);
   if (dl) { $('#btn-dl').href = dl; $('#btn-dl').hidden = false; } else $('#dl-none').hidden = false;
   const tiktok = String(profile?.application?.tiktok || '').replace(/^@/, '').trim().toLowerCase();
   $('#acct').innerHTML = `
-    <dt>이름</dt><dd>${esc(user.displayName || '-')}</dd>
-    <dt>이메일</dt><dd>${esc(user.email || '-')}</dd>
+    <dt>이름</dt><dd class="pv" data-full="${esc(user.displayName || '-')}" title="눌러서 보기">${esc(maskName(user.displayName) || '-')}</dd>
+    <dt>이메일</dt><dd class="pv" data-full="${esc(user.email || '-')}" title="눌러서 보기">${esc(maskEmail(user.email) || '-')}</dd>
     <dt>틱톡</dt><dd>${tiktok ? '@' + esc(tiktok) : '-'}</dd>
     <dt>상태</dt><dd>${admin ? '관리자' : '회원'}</dd>
     <dt>요금제</dt><dd>무료 · 모든 기능</dd>
